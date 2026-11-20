@@ -246,6 +246,7 @@ exports.updatePost = asyncHandler(async (req, res, next) => {
 		throw new Error(`post not found`);
 		
 	}
+	if(postFound.author!==req.userAuth._id){throw new Error(`you are not author of this post`);}
 	
 	//updating the post
 	const updatedPost = await Post.findByIdAndUpdate(postId, {
@@ -374,46 +375,53 @@ exports.clapPost= asyncHandler(async(req,res,next)=>{
 //@desc  shecduling  the post
 //@route PUT /api/v1/posts/schedule/:postId
 //access private
-exports.schedulePost= asyncHandler(async(req,res,next)=>{
-	//get the data
-	const postId = req.params.postId;
-	const {scheduledPublish}=req?.body;
-	//check if postId and scheduledPublish are present
-	if(!postId || !scheduledPublish) {
-		let error = new Error("post Id and scheduled date are required");
-		next(error);
-		return ;
-	}
-	//Find the post from DB
-	const post =await Post.findById(postId);
-	if(!post) {
-		let error = new Error("post not found");
-		next(error);
-		return;
-	}
-	// check if the currentUseris the authoe
-	if (post.author.toString()!==req.userAuth._id.toString()){
-		let error = new Error("you can only schedule only  your post");
 
-	}
-	
-	const scheduleDate= new Date(scheduledPublish);
-	const currentDate= new Date();
-	if(scheduleDate<currentDate){
-		let error = new Error("scheduled date can not be previous date");
-		next(error);
-		return ;
-		
-	}
-	post.scheduledPublished=scheduleDate;
-	await post.save();
-	res.json({
-		status:"success",
-		message:"post scheduled succesfully",
-		post
-	})
-	
-})
+exports.schedulePost = asyncHandler(async (req, res, next) => {
+    /
+    const { postId } = req.params;
+    const { scheduledPublish } = req.body;
+
+
+    if (!postId || !scheduledPublish) {
+        return next(new Error("Post ID and scheduled date are required"));
+    }
+
+ 
+    const post = await Post.findById(postId);
+
+    if (!post) {
+        return next(new Error("Post not found"));
+    }
+
+   
+    if (post.author.toString() !== req.userAuth._id.toString()) {
+        return next(new Error("You can only schedule your own post"));
+    }
+
+
+    const scheduleDate = new Date(scheduledPublish);
+
+    if (isNaN(scheduleDate.getTime())) {
+        return next(new Error("Invalid scheduled date"));
+    }
+
+
+    if (scheduleDate <= new Date()) {
+        return next(new Error("Scheduled date must be in the future"));
+    }
+
+  
+    post.scheduledPublished = scheduleDate;
+
+    await post.save();
+
+    
+    res.status(200).json({
+        status: "success",
+        message: "Post scheduled successfully",
+        post
+    });
+});
 
 //@desc Get only 4 posts
 //@route GET /api/v1/posts/public

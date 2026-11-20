@@ -348,7 +348,6 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
 	
 	//get the reset token
 	const resetToken = await userFound.generatePasswordResetToken();
-	console.log("Generated reset token:", resetToken);
 	await userFound.save();
 	sendEmail(email, resetToken);
 	res.json({
@@ -362,9 +361,7 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
 //@access public
 exports.resetPassword = asyncHandler(async (req, res, next) => {
 	//Get the token form params
-	console.log("Received reset token:", req.params.resetToken);
 	const {resetToken} = req.params;
-	console.log("Reset token from params:", resetToken);
 	// Get the password
 	const {password} = req.body;
 	//convert resetToken into hashed token
@@ -401,7 +398,6 @@ exports.resetPassword = asyncHandler(async (req, res, next) => {
 
 exports.accountVerificationEmail = asyncHandler(async (req, res, next) => {
 	// get the emailof current user
-	console.log("Sending verification email...");
 	const currentUser = await User.findById(req?.userAuth?._id).select("-password");
 	// get the token from cuurent user object
 	const verificationToken = await currentUser.generateAccountVerificationToken();
@@ -435,7 +431,6 @@ exports.accountVerification = asyncHandler(async (req, res, next) => {
 		accountVerificationToken: hashedToken,
 		accountVerificationExpires: {$gt: Date.now()}
 	});
- console.log("Token user found:", tokenUser);
 	if (!tokenUser) {
 		const error = new Error("user verification email is invalid or expired");
 		next(error);

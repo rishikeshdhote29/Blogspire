@@ -51,11 +51,15 @@ await  Post.findByIdAndUpdate(postId,{$push:{comments:comment._id}})
 	 //!Get the comment id to be deleted
 	 const commentId = req.params.commentId;
 	 const message = req.body;
-	 const comment= await Comment.findByIdAndUpdate(commentId,message,{new:true,runValidators:true});
+	  const comment= await Comment.findByIdAndUpdate(commentId);
+	  if(comment.author!==req.userAuth._id){
+		  throw new Error("You don't have permission to edit this comment");
+	  }
+	 const newcomment= await Comment.findByIdAndUpdate(commentId,message,{new:true,runValidators:true});
 
 	 res.status(200).json({
 		 status:"success",
 		 message:"comment successfully updated",
-		 comment
+		 comment:newcomment
 	 })
  })

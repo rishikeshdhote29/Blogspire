@@ -1,10 +1,12 @@
 const mongoose = require('mongoose');
 
 const connectDB = async () => {
+    const { default: chalk } = await import('chalk');
     const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URL;
 
     if (!mongoUri) {
-        console.error('MongoDB URI is missing. Set MONGO_URI or MONGODB_URL.');
+        console.error(chalk.bold.red('MongoDB URI is missing.'));
+        console.error(chalk.red('Set MONGO_URI or MONGODB_URL before starting the server.'));
         return;
     }
 
@@ -17,15 +19,12 @@ const connectDB = async () => {
             w: 'majority'
         };
 
-        console.log('Attempting to connect to MongoDB...');
-        console.log('MongoDB URL prefix:', `${mongoUri.substring(0, 40)}...`);
-        
+        console.log(chalk.yellow('Attempting to connect to MongoDB...'));
         await mongoose.connect(mongoUri, options);
-        console.log('MongoDB connected successfully');
-        
+        console.log(chalk.bold.green('MongoDB connected successfully.'));
     } catch (error) {
-         console.log(error);
-        
+        console.error(chalk.bold.red('MongoDB connection failed.'));
+        console.error(chalk.red(error.message));
     }
 };
 

@@ -4,7 +4,7 @@ BACKEND/node_modules/
 FRONTEND/node_modules/
 
 # Environment files
-.env
+BACKEND/.env
 .env.*
 
 # Logs

@@ -74,6 +74,21 @@ app.use(notFoundHandler);
 app.use(globalErrorHandler);
 // Start server
 const PORT = process.env.PORT||3000;
-app.listen(PORT, () => {
-  console.log(`Listening on port: ${PORT}`);
+const startServer = async () => {
+  const { default: chalk } = await import("chalk");
+  const server = app.listen(PORT, () => {
+    console.log(chalk.bold.green(`Blogspire API is listening on port ${PORT}.`));
+  });
+
+  server.on("error", (error) => {
+    console.error(chalk.bold.red("Failed to start the Blogspire API."));55
+    console.error(chalk.red(error.message));
+    process.exitCode = 1;
+  });
+};
+
+startServer().catch((error) => {
+  console.error("Failed to initialize the Blogspire API.");
+  console.error(error.message);
+  process.exitCode = 1;
 });

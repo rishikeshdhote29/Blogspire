@@ -53,7 +53,17 @@ exports.getAllCategories = asyncHandler(async (req, res, next) => {
 //@access private
 exports.deleteCategory = asyncHandler(async (req, res, next) => {
 	const catId = req.params.id;
-	const deleteCategory = await Category.findByIdAndDelete(catId);
+	
+	
+	const category = await Category.findById(catId);
+	if(!category) {
+		throw new Error("Category not found");
+	}
+	if(req.userAuth._id!==category.author) {
+		throw new Error("User is not authorized");
+		
+	}
+	await findByIdAndDelete(catId);
 	res.status(200).json({
 		status: "success",
 		message: "category successfully deleted",
@@ -66,6 +76,14 @@ exports.deleteCategory = asyncHandler(async (req, res, next) => {
 exports.updateCategory = asyncHandler(async (req, res, next) => {
 	const catId = req.params.id;
 	const newName = req.body.name;
+	const category = await Category.findById(catId);
+	if(!category) {
+		throw new Error("Category not found");
+	}
+	if(req.userAuth._id!==category.author) {
+		throw new Error("User is not authorized");
+		
+	}
 	const updatedCategory = await Category.findByIdAndUpdate(catId, {name: newName}, {new: true, runValidator: true});
 	res.status(200).json({
 		status: "success",
