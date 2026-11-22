@@ -94,7 +94,7 @@ export const userPublicProfileAction = createAsyncThunk(
 // view profile action
 export const viewProfileAction= createAsyncThunk("users/view-profile",
    
-    async(userId,{rejectWithValue,getState,dispatch})=> {
+    async(userId,{rejectWithValue,getState})=> {
         //make request
         try {
             const token = getState().users?.userAuth?.userInfo?.token;
@@ -174,8 +174,8 @@ export const registerAction = createAsyncThunk(
             );
             return data;
         } catch(error) {
-            return
-            rejectWithValue(error?.response?.data);
+        
+        return  rejectWithValue(error?.response?.data);
         
         }
     }
@@ -244,7 +244,7 @@ export const blockUserAction= createAsyncThunk("users/block",
 
 // unblock user action
 export const unblockUserAction= createAsyncThunk("users/unblock",
-    async(userId,{rejectWithValue,getState,dispatch})=>{
+    async(userId,{rejectWithValue,getState})=>{
         try{
     const token = getState().users?.userAuth?.userInfo?.token;
     const config = {
