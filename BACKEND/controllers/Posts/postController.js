@@ -3,7 +3,7 @@ const mongoose = require("mongoose")
 const Post = require("../../models/Posts/Post")
 const User = require("../../models/Users/User")
 const Category = require("../../models/Categories/Category")
-
+const { extractPublicId } =require( 'cloudinary-build-url')
 //@desc Create a new post
 //@route POST /api/v1/post
 //@access private
@@ -212,8 +212,12 @@ exports.deletePost = asyncHandler(async (req, res, next) => {
 			message:"this is user is not authorized to delete this post"
 		})
 	}
+	 post.comments.map(comment=>findByIdAndDelete(comment))
+	const publicId= extractPublicId(post.image);
+await cloudinary.uploader.destroy(publicId)
 	const postIsDeleted = await Post.findByIdAndDelete(postId);
-	if (post) {
+	
+	if (postIsDeleted) {
 		
 		
 		res.json({
@@ -247,12 +251,21 @@ exports.updatePost = asyncHandler(async (req, res, next) => {
 		
 	}
 	if(postFound.author!==req.userAuth._id){throw new Error(`you are not author of this post`);}
+
+	const uploadedFile = Array.isArray(req.files)
+		? req.files.find((fileObj) => fileObj.fieldname === "file" || fileObj.fieldname === "image")
+		: req.files?.file?.[0] || req.files?.image?.[0];
 	
+	if(uploadedFile?.path){
+			const publicId= extractPublicId(postFound.image);
+await cloudinary.uploader.destroy(publicId)
+	const postIsDeleted = await Post.findByIdAndDelete(postId);
+	}
 	//updating the post
 	const updatedPost = await Post.findByIdAndUpdate(postId, {
-		image:req.file?.path ? req.file?.path : postFound.image,
+		image: uploadedFile?.path ? uploadedFile.path : postFound.image,
 		title:title?title:postFound.title,
-		category:category?category:postFound.category,
+		category:category?category:postFound.categoryId,
 		content: content? content:postFound.content,
 	},{new:true,runValidators:true});
 
@@ -377,7 +390,7 @@ exports.clapPost= asyncHandler(async(req,res,next)=>{
 //access private
 
 exports.schedulePost = asyncHandler(async (req, res, next) => {
-    /
+  
     const { postId } = req.params;
     const { scheduledPublish } = req.body;
 

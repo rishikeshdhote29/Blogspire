@@ -35,11 +35,14 @@ await  Post.findByIdAndUpdate(postId,{$push:{comments:comment._id}})
  exports.deleteComment= asyncHandler(async(req, res) => {
 	 //!Get the comment id to be deleted
 	 const commentId = req.params.commentId;
+	
 	 const comment= await Comment.findByIdAndDelete(commentId);
-	 
+	 const post=await Post.findById(comment.postId);
+	 post.comments=post.comments.filter(comment=> comment.id !== commentId);
+	 await post.save();
 	 res.status(200).json({
 		 status:"success",
-		 message:"comment successfully deleted",
+		 message:"comment successfulls deleted",
 		 comment
 	 })
  })

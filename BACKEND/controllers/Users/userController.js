@@ -14,9 +14,13 @@ const saltRounds = 10;
 exports.register = asyncHandler(async (req, res, next) => {
 	
 	const { name, username, password, email } = req.body;
-	const userObj = await User.findOne({username}).select("-password");
+	let userObj = await User.findOne({username}).select("-password");
 	if (userObj) {
 		throw new Error("User already exists");
+	}
+	userObj=await User.find({email: email}).select("-password");
+		if (userObj) {
+		throw new Error("use diff email");
 	}
 	const newUser = new User({
 		name,

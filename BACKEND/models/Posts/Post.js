@@ -51,7 +51,7 @@ default:0
             type:mongoose.Schema.Types.ObjectId,
         ref:'User'
     }],
-    comments:[{
+    c:[{
             type:mongoose.Schema.Types.ObjectId,
         ref:'Comment',
     }]

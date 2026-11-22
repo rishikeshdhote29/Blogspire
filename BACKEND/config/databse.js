@@ -25,6 +25,8 @@ const connectDB = async () => {
     } catch (error) {
         console.error(chalk.bold.red('MongoDB connection failed.'));
         console.error(chalk.red(error.message));
+         throw error;
+   
     }
 };
 
