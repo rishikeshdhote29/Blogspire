@@ -70,7 +70,7 @@ const PostList = () => {
                     <div className="mb-4">
                       <a
                         className="inline-block py-1 px-3 text-xs leading-5 text-green-500 hover:text-green-600 font-medium uppercase bg-green-100 hover:bg-green-200 rounded-full shadow-sm"
-                        href="#"
+                        href={`/posts/${post?._id}`}
                       >
                         {post?.category?.name}
                       </a>
@@ -80,7 +80,7 @@ const PostList = () => {
                     </p>
                     <a
                       className="inline-block mb-4 text-2xl md:text-3xl leading-tight text-coolGray-800 hover:text-coolGray-900 font-bold hover:underline"
-                      href="#"
+                      href={`/posts/${post?._id}`}
                     >
                     {post?.title}
                     </a>
