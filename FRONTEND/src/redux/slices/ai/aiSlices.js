@@ -14,7 +14,14 @@ export const generateTitleAction = createAsyncThunk(
     "ai/generate-titles",
     async (content, { rejectWithValue }) => {
     try {
-        const { data } = await axios.post(apiUrl("/ai/generate-titles"), content);
+        const { data } = await axios.post(apiUrl("/ai/generate-titles"), content,
+            {
+                headers: {
+                    "Content-Type": "application/json",
+                    authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
         return data;
     } catch (error) {
         return rejectWithValue(error?.response?.data);
@@ -23,7 +30,12 @@ export const generateTitleAction = createAsyncThunk(
 );
 export const generateSummary = createAsyncThunk('ai/generate-summary', async (id, { rejectWithValue }) => {
     try {
-        const { data } = await axios.get(apiUrl(`/ai/generate-summary/${id}`), );
+        const { data } = await axios.get(apiUrl(`/ai/generate-summary/${id}`), {
+            headers: {
+                "Content-Type": "application/json",
+                authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
         return data;
     } catch (error) {
         return rejectWithValue(error?.response?.data);
