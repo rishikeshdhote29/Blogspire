@@ -12,15 +12,16 @@ const INITIAL_STATE = {
 
 export const generateTitleAction = createAsyncThunk(
     "ai/generate-titles",
-    async (content, { rejectWithValue }) => {
+    async (content, { rejectWithValue, getState }) => {
     try {
-        const { data } = await axios.post(apiUrl("/ai/generate-titles"), content,
-            {
+         const token = getState().users?.userAuth?.userInfo?.token;
+            const config = {
                 headers: {
-                    "Content-Type": "application/json",
-                    authorization: `Bearer ${localStorage.getItem("token")}`,
+                    Authorization: `Bearer ${token}`,
                 },
-            }
+            };
+        const { data } = await axios.post(apiUrl("/ai/generate-titles"), content,
+            config
         );
         return data;
     } catch (error) {
@@ -28,19 +29,21 @@ export const generateTitleAction = createAsyncThunk(
     }
     },
 );
-export const generateSummary = createAsyncThunk('ai/generate-summary', async (id, { rejectWithValue }) => {
+export const generateSummary = createAsyncThunk('ai/generate-summary', async (id, { rejectWithValue, getState }) => {
     try {
-        const { data } = await axios.get(apiUrl(`/ai/generate-summary/${id}`), {
-            headers: {
-                "Content-Type": "application/json",
-                authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-        });
+        const token = getState().users?.userAuth?.userInfo?.token;
+            const config = {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            };
+        const { data } = await axios.get(apiUrl(`/ai/generate-summary/${id}`), config);
         return data;
     } catch (error) {
         return rejectWithValue(error?.response?.data);
     }
 });
+
 
 const aiSlice = createSlice({
     name: "ai",
